@@ -86,3 +86,43 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   font-weight: 700;
 }
+.autoTag {
+  background: var(--background);
+  color: var(--primary-blue);
+  padding: 4px 10px;
+  border: 1px solid var(--primary-blue);
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  width: fit-content;
+  margin-left: auto;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.2s ease;
+}
+
+.autoTag:hover:not(:disabled) {
+  box-shadow: 0 3px 6px rgba(37, 99, 235, 0.25);
+}
+
+.autoTag:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.selected .autoTag {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: transparent;
+}
+
+.error {
+  margin: 0;
+  font-size: 12px;
+  color: #dc2626;
+}
+
+.selected .error {
+  color: #fecaca;
+}

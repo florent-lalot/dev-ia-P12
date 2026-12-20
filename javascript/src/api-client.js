@@ -29,3 +29,16 @@ export async function updateClaimTag(claimId, tag) {
     throw new Error('Failed to update tag');
   }
 }
+
+export async function autoTagClaim(claimId) {
+  const response = await fetch(`${BASE_URL}/${claimId}/auto-tag`, {
+    method: 'POST',
+  });
+
+  if (!response.ok) {
+    throw new Error('Failed to auto-tag claim');
+  }
+
+  const { tag } = await response.json();
+  return tag;
+}

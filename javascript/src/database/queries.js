@@ -29,3 +29,8 @@ export async function setClaimTag(claimId, tag) {
     WHERE id = ${claimId}
   `);
 }
+
+export async function getClaimById(claimId) {
+  const result = await db.query(SQL`SELECT * FROM claims WHERE id = ${claimId}`);
+  return result.rows[0] ?? null;
+}

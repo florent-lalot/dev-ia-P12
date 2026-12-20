@@ -2,6 +2,7 @@ export const ALLOWED_TAGS = [
   'Debt collection',
   'Consumer Loan',
   'Credit card or prepaid card',
+  'Credit reporting, credit repair services, or other personal consumer reports',
   'Mortgage',
   'Vehicle loan or lease',
   'Student loan',

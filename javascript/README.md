@@ -78,7 +78,7 @@ Flow:
 
 If the Python API is not reachable, the route returns a 500 error and the button shows an error message. If the model returns a category that is not in `ALLOWED_TAGS`, nothing is saved and the route returns a 422 error.
 
-The first version of the feature, based on an LLM (Mistral), is available on the `main` branch.
+The first version of the feature, based on an LLM (Mistral), is available in the git tag `mission-2-llm`.
 
 ## 📁 Project Structure
 

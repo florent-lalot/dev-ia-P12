@@ -5,7 +5,7 @@
 - **Frontend**: Next.js 15.4.5 with React 19
 - **Backend**: Next.js API Routes
 - **Database**: PostgreSQL with Docker
-- **LLM**: Mistral (`@mistralai/mistralai`)
+- **Auto-tagging**: Python ML API (FastAPI, scikit-learn)
 - **Language**: JavaScript
 - **Styling**: CSS Modules
 
@@ -15,7 +15,7 @@
 
 - Node.js
 - Docker and Docker Compose
-- A Mistral API key (for the auto-tagging feature)
+- Python 3.13 (to run the ML API)
 
 ### 1. Clone and Install
 
@@ -33,39 +33,52 @@ npm run db:start
 npm run db:reset
 ```
 
-### 3. Configure the LLM
+### 3. Start the ML API
 
-Create a `.env.local` file in this folder:
+The model is served by a Python API, in a separate repository: [classification-reclamations-ml-vs-llm](https://github.com/florent-lalot/classification-reclamations-ml-vs-llm).
+
+```bash
+git clone https://github.com/florent-lalot/classification-reclamations-ml-vs-llm.git
+cd classification-reclamations-ml-vs-llm
+pip install -r requirements.txt
+```
+
+Download `modele.pkl` from the [latest release](https://github.com/florent-lalot/classification-reclamations-ml-vs-llm/releases/latest) and put it in this folder, then:
+
+```bash
+uvicorn api:app
+```
+
+The API runs on `http://127.0.0.1:8000` (interactive documentation on `/docs`).
+
+### 4. Configure the API address (optional)
+
+By default the app calls `http://127.0.0.1:8000`. To change it, create a `.env.local` file in this folder (ignored by git):
 
 ```
-MISTRAL_API_KEY=your_mistral_api_key
+ML_API_URL=http://127.0.0.1:8000
 ```
 
-This file is ignored by git. The key is only used on the server side (API route) and never sent to the browser.
-
-### 4. Start Development
+### 5. Start Development
 
 ```bash
 npm run dev
 ```
 
-## 🤖 Auto-tagging with the LLM
+## 🤖 Auto-tagging with the ML model
 
-Each untagged claim has an **Auto-tag with AI** button (`Claim.jsx`). While the LLM is working, the button is disabled and shows a loading state.
+Each untagged claim has an **Auto-tag with AI** button (`Claim.jsx`). While the request is running, the button is disabled and shows a loading state.
 
 Flow:
 
 1. `Claim.jsx` calls `autoTagClaim` (`src/api-client.js`)
 2. `POST /api/claims/[id]/auto-tag` reads the claim from the database
-3. `classifyClaim` (`src/llm/classify-claim.js`) asks Mistral for a category
-4. The answer is validated, then saved with `setClaimTag`
+3. `classifyClaim` (`src/ml/classify-claim.js`) sends it to the Python API with `POST /tags`, body `{"user_claim": "..."}`, answer `{"tag": "..."}`
+4. The answer is checked against `ALLOWED_TAGS` (`src/constants/tags.js`), then saved with `setClaimTag`
 
-To change the labelling algorithm, edit `src/llm/classify-claim.js`:
+If the Python API is not reachable, the route returns a 500 error and the button shows an error message. If the model returns a category that is not in `ALLOWED_TAGS`, nothing is saved and the route returns a 422 error.
 
-- `SYSTEM_PROMPT`: the prompt sent to the model
-- `LLM_LABELS`: the categories the model can choose from (each one must exist in `ALLOWED_TAGS`, see `src/constants/tags.js`)
-
-If the model answers with something that is not one of the categories, nothing is saved and the API returns a 422 error.
+The first version of the feature, based on an LLM (Mistral), is available on the `main` branch.
 
 ## 📁 Project Structure
 
@@ -75,7 +88,7 @@ src/
 │   └── api/               # API endpoints (claims, tag, auto-tag)
 ├── components/            # UI components
 ├── constants/             # Allowed tags
-├── llm/                   # LLM labelling (prompt, Mistral call)
+├── ml/                    # Call to the Python ML API
 │   └── classify-claim.js
 └── database/              # Database related code
     ├── client.js          # PostgreSQL connection

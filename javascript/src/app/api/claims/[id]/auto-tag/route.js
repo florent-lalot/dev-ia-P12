@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getClaimById, setClaimTag } from '@/database/queries.js';
-import { classifyClaim } from '@/llm/classify-claim.js';
+import { classifyClaim } from '@/ml/classify-claim.js';
 
 export async function POST(_request, { params }) {
   try {
@@ -20,7 +20,7 @@ export async function POST(_request, { params }) {
     const tag = await classifyClaim(claim.content);
 
     if (!tag) {
-      return NextResponse.json({ error: 'The LLM did not return a valid tag' }, { status: 422 });
+      return NextResponse.json({ error: 'The model did not return a valid tag' }, { status: 422 });
     }
 
     await setClaimTag(claimId, tag);

@@ -1,107 +1,107 @@
-# Claims Management System
+# Système de gestion des réclamations
 
-## 🏗️ Tech Stack
+## 🏗️ Stack technique
 
-- **Frontend**: Next.js 15.4.5 with React 19
-- **Backend**: Next.js API Routes
-- **Database**: PostgreSQL with Docker
-- **Auto-tagging**: Python ML API (FastAPI, scikit-learn)
-- **Language**: JavaScript
-- **Styling**: CSS Modules
+- **Front-end** : Next.js 15.4.5 avec React 19
+- **Back-end** : routes d'API Next.js
+- **Base de données** : PostgreSQL avec Docker
+- **Étiquetage automatique** : API Python de Machine Learning (FastAPI, scikit-learn)
+- **Langage** : JavaScript
+- **Styles** : CSS Modules
 
-## 🚀 Quick Start
+## 🚀 Démarrage rapide
 
-### Prerequisites
+### Prérequis
 
 - Node.js
-- Docker and Docker Compose
-- Python 3.13 (to run the ML API)
+- Docker et Docker Compose
+- Python 3.13 (pour lancer l'API de ML)
 
-### 1. Clone and Install
+### 1. Installer les dépendances
 
 ```bash
 npm install
 ```
 
-### 2. Database Setup
+### 2. Base de données
 
 ```bash
-# Start PostgreSQL in Docker
+# Démarrer PostgreSQL dans Docker
 npm run db:start
 
-# Seed with sample data
+# Charger les réclamations d'exemple
 npm run db:reset
 ```
 
-### 3. Start the ML API
+### 3. Démarrer l'API de ML
 
-The model is served by a Python API, whose code is in the `ml-service/` folder of this repository (see [ml-service/README.md](../ml-service/README.md)).
+Le modèle est servi par une API Python, dont le code se trouve dans le dossier `ml-service/` de ce dépôt (voir [ml-service/README.md](../ml-service/README.md)).
 
 ```bash
 cd ../ml-service
 pip install -r requirements.txt
 ```
 
-Download `modele.pkl` from the [latest release](https://github.com/florent-lalot/dev-ia-P12/releases/latest) and put it in the `ml-service` folder, then:
+Télécharge `modele.pkl` depuis la [dernière release](https://github.com/florent-lalot/dev-ia-P12/releases/latest) et place-le dans le dossier `ml-service`, puis lance :
 
 ```bash
 uvicorn api:app
 ```
 
-The API runs on `http://127.0.0.1:8000` (interactive documentation on `/docs`).
+L'API tourne sur `http://127.0.0.1:8000` (documentation interactive sur `/docs`).
 
-### 4. Configure the API address (optional)
+### 4. Configurer l'adresse de l'API (facultatif)
 
-By default the app calls `http://127.0.0.1:8000`. To change it, create a `.env.local` file in this folder (ignored by git):
+Par défaut, l'application appelle `http://127.0.0.1:8000`. Pour la changer, crée un fichier `.env.local` dans ce dossier (ignoré par git) :
 
 ```
 ML_API_URL=http://127.0.0.1:8000
 ```
 
-### 5. Start Development
+### 5. Lancer en développement
 
 ```bash
 npm run dev
 ```
 
-## 🤖 Auto-tagging with the ML model
+## 🤖 Étiquetage automatique avec le modèle de ML
 
-Each untagged claim has an **Auto-tag with AI** button (`Claim.jsx`). While the request is running, the button is disabled and shows a loading state.
+Chaque réclamation sans étiquette a un bouton **Auto-tag with AI** (`Claim.jsx`). Pendant la requête, le bouton est désactivé et affiche un état de chargement.
 
-Flow:
+Fonctionnement :
 
-1. `Claim.jsx` calls `autoTagClaim` (`src/api-client.js`)
-2. `POST /api/claims/[id]/auto-tag` reads the claim from the database
-3. `classifyClaim` (`src/ml/classify-claim.js`) sends it to the Python API with `POST /tags`, body `{"user_claim": "..."}`, answer `{"tag": "..."}`
-4. The answer is checked against `ALLOWED_TAGS` (`src/constants/tags.js`), then saved with `setClaimTag`
+1. `Claim.jsx` appelle `autoTagClaim` (`src/api-client.js`)
+2. `POST /api/claims/[id]/auto-tag` lit la réclamation dans la base de données
+3. `classifyClaim` (`src/ml/classify-claim.js`) l'envoie à l'API Python avec `POST /tags`, corps `{"user_claim": "..."}`, réponse `{"tag": "..."}`
+4. La réponse est vérifiée avec `ALLOWED_TAGS` (`src/constants/tags.js`), puis enregistrée avec `setClaimTag`
 
-If the Python API is not reachable, the route returns a 500 error and the button shows an error message. If the model returns a category that is not in `ALLOWED_TAGS`, nothing is saved and the route returns a 422 error.
+Si l'API Python est injoignable, la route renvoie une erreur 500 et le bouton affiche un message d'erreur. Si le modèle renvoie une catégorie absente de `ALLOWED_TAGS`, rien n'est enregistré et la route renvoie une erreur 422.
 
-The first version of the feature, based on an LLM (Mistral), is available in the git tag `mission-2-llm`.
+La première version de la fonctionnalité, basée sur un LLM (Mistral), est disponible dans le tag git `mission-2-llm`.
 
-## 📁 Project Structure
+## 📁 Structure du projet
 
 ```
 src/
 ├── app/                   # Next.js App Router
-│   └── api/               # API endpoints (claims, tag, auto-tag)
-├── components/            # UI components
-├── constants/             # Allowed tags
-├── ml/                    # Call to the Python ML API
+│   └── api/               # Routes d'API (claims, tag, auto-tag)
+├── components/            # Composants d'interface
+├── constants/             # Étiquettes autorisées
+├── ml/                    # Appel à l'API Python de ML
 │   └── classify-claim.js
-└── database/              # Database related code
-    ├── client.js          # PostgreSQL connection
-    ├── queries.js         # Database queries
-    ├── seed.js            # Database seeding
-    └── seed-data.json     # Sample data
+└── database/              # Code lié à la base de données
+    ├── client.js          # Connexion PostgreSQL
+    ├── queries.js         # Requêtes
+    ├── seed.js            # Chargement des données
+    └── seed-data.json     # Données d'exemple
 ```
 
-## 🛠️ Available Scripts
+## 🛠️ Scripts disponibles
 
-| Command            | Description                             |
-| ------------------ | --------------------------------------- |
-| `npm run dev`      | Start development server with Turbopack |
-| `npm run lint`     | Run ESLint                              |
-| `npm run db:start` | Start PostgreSQL container              |
-| `npm run db:stop`  | Stop PostgreSQL container               |
-| `npm run db:reset` | Reset and seed database                 |
+| Commande           | Description                                  |
+| ------------------ | -------------------------------------------- |
+| `npm run dev`      | Lancer le serveur de développement (Turbopack) |
+| `npm run lint`     | Lancer ESLint                                |
+| `npm run db:start` | Démarrer le conteneur PostgreSQL             |
+| `npm run db:stop`  | Arrêter le conteneur PostgreSQL              |
+| `npm run db:reset` | Réinitialiser et recharger la base           |

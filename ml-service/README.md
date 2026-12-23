@@ -1,41 +1,41 @@
-# ML service
+# Service de ML
 
-Python service that classifies a customer claim into one of the 10 product categories (TF-IDF + logistic regression). It is called by the Next.js app in `../javascript`.
+Service Python qui classe une réclamation client dans l'une des 10 catégories de produits (TF-IDF + régression logistique). Il est appelé par l'application Next.js du dossier `../javascript`.
 
-## Files
+## Fichiers
 
-- `exporter_modele.py`: downloads the dataset, cleans it, trains the model and writes `modele.pkl` and `metriques.json`.
-- `api.py`: FastAPI service exposing `POST /tags`.
-- `metriques.py`: evaluation function (accuracy, macro F1, weighted F1, latency).
-- `requirements.txt`: Python dependencies.
+- `exporter_modele.py` : télécharge le jeu de données, le nettoie, entraîne le modèle et écrit `modele.pkl` et `metriques.json`.
+- `api.py` : service FastAPI qui expose `POST /tags`.
+- `metriques.py` : fonction d'évaluation (accuracy, F1 macro, F1 pondéré, temps de réponse).
+- `requirements.txt` : dépendances Python.
 
-## Get the model
+## Obtenir le modèle
 
-`modele.pkl` is not versioned. It is attached to each GitHub release by the workflow `.github/workflows/export-modele.yml`, which runs when a release is created (or manually from the Actions tab).
+`modele.pkl` n'est pas versionné. Il est attaché à chaque release GitHub par le workflow `.github/workflows/export-modele.yml`, qui se lance à la création d'une release (ou à la main depuis l'onglet Actions).
 
-To build it locally instead (about 2 minutes, downloads the dataset):
+Pour le fabriquer en local (environ 2 minutes, télécharge le jeu de données) :
 
 ```
 python exporter_modele.py --sortie .
 ```
 
-## Run the API
+## Lancer l'API
 
 ```
 pip install -r requirements.txt
 uvicorn api:app
 ```
 
-Interactive docs: http://127.0.0.1:8000/docs
+Documentation interactive : http://127.0.0.1:8000/docs
 
-## Endpoint
+## Route
 
 `POST /tags`
 
-Request: `{"user_claim": "I was denied a mortgage..."}`
+Requête : `{"user_claim": "I was denied a mortgage..."}`
 
-Response: `{"tag": "Mortgage"}`
+Réponse : `{"tag": "Mortgage"}`
 
-An empty `user_claim` returns a 422 error. The Next.js app reads the API address from `ML_API_URL` (default `http://127.0.0.1:8000`).
+Un `user_claim` vide renvoie une erreur 422. L'application Next.js lit l'adresse de l'API dans `ML_API_URL` (par défaut `http://127.0.0.1:8000`).
 
-Only load `modele.pkl` files you trust: pickle can execute code.
+Ne charge que des fichiers `modele.pkl` de confiance : un fichier pickle peut exécuter du code.

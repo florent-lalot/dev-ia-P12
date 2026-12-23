@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+modele.pkl
+metriques.json
+export/
+dataset.csv
+train.csv
+test.csv
+.env

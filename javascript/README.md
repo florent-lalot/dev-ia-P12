@@ -35,15 +35,14 @@ npm run db:reset
 
 ### 3. Start the ML API
 
-The model is served by a Python API, in a separate repository: [classification-reclamations-ml-vs-llm](https://github.com/florent-lalot/classification-reclamations-ml-vs-llm).
+The model is served by a Python API, whose code is in the `ml-service/` folder of this repository (see [ml-service/README.md](../ml-service/README.md)).
 
 ```bash
-git clone https://github.com/florent-lalot/classification-reclamations-ml-vs-llm.git
-cd classification-reclamations-ml-vs-llm
+cd ../ml-service
 pip install -r requirements.txt
 ```
 
-Download `modele.pkl` from the [latest release](https://github.com/florent-lalot/classification-reclamations-ml-vs-llm/releases/latest) and put it in this folder, then:
+Download `modele.pkl` from the [latest release](https://github.com/florent-lalot/dev-ia-P12/releases/latest) and put it in the `ml-service` folder, then:
 
 ```bash
 uvicorn api:app

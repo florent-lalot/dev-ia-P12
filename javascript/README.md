@@ -79,6 +79,17 @@ Si l'API Python est injoignable, la route renvoie une erreur 500 et le bouton af
 
 La première version de la fonctionnalité, basée sur un LLM (Mistral), est disponible dans le tag git `mission-2-llm`.
 
+## ⏱️ Temps de réponse
+
+Temps d'un auto-étiquetage, du clic à la réponse (route, base de données et modèle compris), mesuré avec `node scripts/mesurer-temps.mjs` : 10 réclamations d'exemple, 3 passages, même PC, application en mode développement.
+
+| Version                 | Médiane  | Min    | Max      |
+| ----------------------- | -------- | ------ | -------- |
+| LLM (`mission-2-llm`)   | 1 067 ms | 555 ms | 3 142 ms |
+| ML (`main`)             | 118 ms   | 109 ms | 184 ms   |
+
+Limite : l'API de ML tournait en local. Hébergée sur un serveur, elle aurait un délai réseau en plus.
+
 ## 📁 Structure du projet
 
 ```
